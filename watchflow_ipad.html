@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>WatchFlow iPad — บันทึกและจัดสรรงานซ่อมนาฬิกา</title>
+  <!-- Google Fonts: Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            workshop: {
+              bg: '#F4F5F7',
+              card: '#FFFFFF',
+              border: '#E5E7EB',
+              ink: '#111827',
+              muted: '#6B7280',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      font-family: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F5F7;
+      color: #111827;
+      overflow-x: hidden;
+    }
+    .dark body {
+      background-color: #0F172A;
+      color: #F8FAFC;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbars for iPad & desktop */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.5);
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.7);
+    }
+    /* AI Highlight pulse */
+    @keyframes aiHighlight {
+      0% { background-color: rgba(59, 130, 246, 0.25); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35); }
+      100% { background-color: transparent; box-shadow: none; }
+    }
+    .ai-filled {
+      animation: aiHighlight 2.2s ease-out forwards;
+      border-color: #3B82F6 !important;
+    }
+    /* Drag over column style */
+    .kanban-drag-over {
+      background-color: rgba(59, 130, 246, 0.08) !important;
+      border: 2px dashed #3B82F6 !important;
+    }
+    /* Touch friendly buttons */
+    .touch-btn {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    /* Lightbox image zoom */
+    #lightboxImg {
+      transition: transform 0.2s ease;
+      transform-origin: center center;
+    }
+  </style>
+</head>
+<body class="bg-[#F4F5F7] dark:bg-slate-900 text-[#111827] dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- ================= TOP HEADER ================= -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-800/95 backdrop-blur border-b border-gray-200 dark:border-slate-700 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap lg:flex-nowrap items-center gap-2.5">
+      <!-- 1. Logo & Title -->
+      <div class="flex items-center gap-2.5 shrink-0 mr-1">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 dark:bg-blue-600 text-white flex items-center justify-center shadow-sm">
+          <!-- Minimalist Watch SVG Icon -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="7"/>
+            <polyline points="12 9 12 12 14.5 13.5"/>
+            <path d="M9.5 2h5M9.5 22h5M9 5l.5-3h5l.5 3M9 19l.5 3h5l.5-3"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">WatchFlow <span class="text-blue-600 dark:text-blue-400">iPad</span></h1>
+          <p class="text-[11px] text-gray-500 dark:text-slate-400 hidden sm:block">Modern Watchmaker Workshop</p>
+        </div>
+      </div>
+
+      <!-- 2. Search Bar -->
+      <div class="relative flex-1 min-w-[200px] order-3 lg:order-2 w-full lg:w-auto">
+        <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="searchInput" type="search" placeholder="ค้นหารหัสงาน, รุ่น/ยี่ห้อ, ลูกค้า, อาการ, เหตุผลที่รอ, ช่าง..."
+               class="w-full h-11 pl-10 pr-9 rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-900 text-sm focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+        <button id="clearSearchBtn" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-gray-400 hover:bg-gray-200 dark:hover:bg-slate-700 flex items-center justify-center" title="ล้างคำค้นหา">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- 3. Primary Action Buttons -->
+      <div class="flex items-center gap-2 ml-auto order-2 lg:order-3 shrink-0 flex-wrap justify-end">
+        <!-- View Switcher -->
+        <div class="inline-flex bg-gray-100 dark:bg-slate-900 p-1 rounded-xl border border-gray-200 dark:border-slate-700">
+          <button id="viewKanbanBtn" type="button" class="px-3 h-9 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg>
+            <span class="hidden sm:inline">บอร์ดสถานะ</span>
+          </button>
+          <button id="viewListBtn" type="button" class="px-3 h-9 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-gray-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span class="hidden sm:inline">รายการสำคัญ</span>
+          </button>
+        </div>
+
+        <!-- Daily Summary Button -->
+        <button id="openSummaryBtn" type="button" class="touch-btn px-3 rounded-xl border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 text-sm font-medium flex items-center gap-1.5 transition" title="สรุปงานประจำวัน">
+          <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
+          <span class="hidden xl:inline">สรุปงาน</span>
+        </button>
+
+        <!-- Settings / Backup Button -->
+        <button id="openSettingsBtn" type="button" class="touch-btn px-3 rounded-xl border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 text-sm font-medium flex items-center gap-1.5 transition" title="ตั้งค่าและสำรองข้อมูล">
+          <svg class="w-4 h-4 text-gray-600 dark:text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="hidden xl:inline">ตั้งค่า</span>
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button id="darkModeBtn" type="button" class="touch-btn w-11 rounded-xl border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 flex items-center justify-center transition" title="สลับโหมดมืด/สว่าง">
+          <svg id="iconSun" class="w-5 h-5 text-amber-500 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="iconMoon" class="w-5 h-5 text-slate-700 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <!-- Add Job Primary Button -->
+        <button id="openAddModalBtn" type="button" class="touch-btn px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm flex items-center gap-2 shadow-sm shadow-blue-600/20 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>+ ถ่ายรูป / เพิ่มงาน</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= KPI & QUICK FILTER BAR ================= -->
+  <section class="bg-white dark:bg-slate-800/80 border-b border-gray-200 dark:border-slate-700">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 flex flex-col xl:flex-row xl:items-center gap-2.5 justify-between">
+      <!-- KPI Filter Chips -->
+      <div id="kpiFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0 no-scrollbar">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Assignee & Sort Controls -->
+      <div class="flex items-center gap-2 shrink-0 flex-wrap">
+        <select id="filterAssignee" class="h-10 px-3 rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-900 text-xs sm:text-sm font-medium outline-none focus:border-blue-500">
+          <option value="all">ผู้รับผิดชอบ: ทุกคน</option>
+        </select>
+        <select id="sortOrder" class="h-10 px-3 rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-900 text-xs sm:text-sm font-medium outline-none focus:border-blue-500">
+          <option value="priority_due">เรียง: ความสำคัญ + กำหนดส่ง</option>
+          <option value="overdue_first">เรียง: เลยกำหนดก่อน</option>
+          <option value="code">เรียง: เลขรหัสงาน</option>
+          <option value="updated">เรียง: อัปเดตล่าสุด</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-4">
+    <!-- KANBAN BOARD VIEW -->
+    <div id="kanbanView" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5 items-start">
+      <!-- Columns injected by JS -->
+    </div>
+
+    <!-- PRIORITY LIST VIEW -->
+    <div id="listView" class="hidden bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-gray-50 dark:bg-slate-900/70 border-b border-gray-200 dark:border-slate-700 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
+              <th class="px-3 py-3 whitespace-nowrap">รหัส</th>
+              <th class="px-3 py-3 whitespace-nowrap">รูป</th>
+              <th class="px-3 py-3 min-w-[200px]">งาน / รุ่น & อาการ</th>
+              <th class="px-3 py-3 whitespace-nowrap">สถานะ</th>
+              <th class="px-3 py-3 whitespace-nowrap min-w-[140px]">รออะไร</th>
+              <th class="px-3 py-3 whitespace-nowrap">ความสำคัญ</th>
+              <th class="px-3 py-3 whitespace-nowrap">กำหนดส่ง</th>
+              <th class="px-3 py-3 whitespace-nowrap">ผู้รับผิดชอบ</th>
+              <th class="px-3 py-3 whitespace-nowrap text-right">เปลี่ยนสถานะเร็ว</th>
+            </tr>
+          </thead>
+          <tbody id="listTableBody" class="divide-y divide-gray-100 dark:divide-slate-700/70 text-sm">
+            <!-- Rows injected by JS -->
+          </tbody>
+        </table>
+      </div>
+      <div id="listEmptyState" class="hidden py-12 text-center text-gray-400 dark:text-slate-500 text-sm">
+        ไม่พบรายการงานที่ตรงกับเงื่อนไขการค้นหา
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= MODAL: ADD / CAPTURE JOB ================= -->
+  <div id="addJobModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-2xl w-full max-w-6xl max-h-[94vh] flex flex-col overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="px-4 sm:px-6 py-3.5 border-b border-gray-200 dark:border-slate-700 flex items-center justify-between shrink-0 bg-gray-50/70 dark:bg-slate-900/50">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">เพิ่มงานใหม่ / ถ่ายรูปใบรับงาน</h2>
+            <p class="text-xs text-gray-500 dark:text-slate-400">ถ่ายรูปหรือวางรูปใบรับงานที่มีนาฬิกาวางทับ แล้วให้ AI ช่วยอ่านรหัสและลายมือ</p>
+          </div>
+        </div>
+        <button id="closeAddModalBtn" type="button" class="touch-btn w-10 rounded-xl hover:bg-gray-200 dark:hover:bg-slate-700 flex items-center justify-center text-gray-500">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body: Side-by-Side on iPad Landscape -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- LEFT SIDE: Photo Capture & AI Extraction -->
+        <div class="flex flex-col gap-3">
+          <div id="photoDropZone" class="relative rounded-2xl border-2 border-dashed border-gray-300 dark:border-slate-600 bg-gray-50 dark:bg-slate-900/60 min-h-[290px] sm:min-h-[340px] flex flex-col items-center justify-center overflow-hidden transition">
+            <!-- Empty Placeholder -->
+            <div id="photoPlaceholder" class="p-6 text-center flex flex-col items-center gap-3">
+              <div class="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </div>
+              <div>
+                <p class="font-semibold text-gray-700 dark:text-slate-200">ถ่ายรูป อัปโหลด หรือวางรูป (Ctrl/Cmd+V)</p>
+                <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">แนะนำให้วางนาฬิกาอยู่บนใบรับงานในกรอบเดียวกันเพื่อให้ AI อ่านครบ</p>
+              </div>
+            </div>
+
+            <!-- Live Camera Viewfinder -->
+            <div id="cameraContainer" class="hidden absolute inset-0 bg-black flex flex-col">
+              <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+              <!-- Guide Frame -->
+              <div class="pointer-events-none absolute inset-5 sm:inset-8 border-2 border-dashed border-white/80 rounded-2xl flex items-end justify-center pb-3">
+                <span class="bg-black/60 text-white text-xs px-3 py-1.5 rounded-full backdrop-blur-sm">วางใบรับงานและนาฬิกาให้อยู่ในกรอบนี้</span>
+              </div>
+              <div class="absolute bottom-3 left-0 right-0 flex items-center justify-center gap-3 px-4">
+                <button id="cancelCameraBtn" type="button" class="touch-btn px-4 rounded-xl bg-white/20 hover:bg-white/30 text-white backdrop-blur text-sm font-medium">ยกเลิก</button>
+                <button id="capturePhotoBtn" type="button" class="w-16 h-16 rounded-full bg-white border-4 border-blue-500 shadow-lg flex items-center justify-center active:scale-95 transition" title="กดถ่ายรูป">
+                  <div class="w-11 h-11 rounded-full bg-blue-600"></div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Image Preview -->
+            <img id="addImagePreview" src="" alt="ตัวอย่างภาพใบรับงาน" class="hidden w-full h-full max-h-[380px] object-contain cursor-zoom-in">
+            <button id="removeAddImageBtn" type="button" class="hidden absolute top-2.5 right-2.5 w-9 h-9 rounded-xl bg-black/60 hover:bg-red-600 text-white flex items-center justify-center transition" title="ลบรูปนี้">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+            <button id="zoomAddImageBtn" type="button" class="hidden absolute bottom-2.5 right-2.5 px-3 h-9 rounded-xl bg-black/60 hover:bg-black/80 text-white text-xs font-medium flex items-center gap-1.5 backdrop-blur-sm">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
+              ขยายดูรูป
+            </button>
+          </div>
+
+          <!-- Capture Action Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button id="startLiveCameraBtn" type="button" class="touch-btn px-3 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              ถ่ายรูปด้วยกล้อง
+            </button>
+            <!-- Fallback direct camera capture for iPad Safari -->
+            <label class="touch-btn px-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition">
+              <svg class="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              กล้อง iPad โดยตรง
+              <input id="nativeCameraInput" type="file" accept="image/*" capture="environment" class="hidden">
+            </label>
+            <label class="touch-btn px-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition">
+              <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              อัปโหลดคลังรูป
+              <input id="uploadFileInput" type="file" accept="image/*" class="hidden">
+            </label>
+          </div>
+
+          <!-- AI Extract Button -->
+          <button id="aiExtractBtn" type="button" class="touch-btn w-full rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 disabled:opacity-50 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+            <span id="aiExtractBtnText">ให้ AI อ่านข้อมูลจากรูป (รหัส + ลายมือ + นาฬิกา)</span>
+          </button>
+
+          <!-- AI Status / Uncertainty Note -->
+          <div id="aiStatusBox" class="hidden rounded-xl p-3 text-xs leading-relaxed border"></div>
+        </div>
+
+        <!-- RIGHT SIDE: Compact Form -->
+        <form id="addJobForm" class="flex flex-col gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 dark:text-slate-300 mb-1">รหัสงาน *</label>
+              <input id="inputCode" type="text" required placeholder="เช่น 045 หรือ A-12"
+                     class="w-full h-11 px-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-bold text-base tabular-nums outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-gray-600 dark:text-slate-300 mb-1">ชื่องาน / ยี่ห้อ-รุ่นนาฬิกา *</label>
+              <input id="inputTitle" type="text" required placeholder="เช่น Seiko 5 Sports / เปลี่ยนถ่าน Omega"
+                     class="w-full h-11 px-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+            </div>
+          </div>
+
+          <!-- Priority Selector (4 colors) -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-slate-300 mb-1.5">ระดับความสำคัญ</label>
+            <div id="prioritySelector" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" data-priority="urgent" class="priority-opt touch-btn rounded-xl border-2 text-xs font-bold transition">ด่วนมาก</button>
+              <button type="button" data-priority="high" class="priority-opt touch-btn rounded-xl border-2 text-xs font-bold transition">สำคัญ</button>
+              <button type="button" data-priority="normal" class="priority-opt touch-btn rounded-xl border-2 text-xs font-bold transition">ปกติ</button>
+              <button type="button" data-priority="low" class="priority-opt touch-btn rounded-xl border-2 text-xs font-bold transition">ไม่ด่วน</button>
+            </div>
+          </div>
+
+          <!-- Status Selector -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-slate-300 mb-1.5">สถานะเริ่มต้น</label>
+            <div id="statusSelector" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" data-status="todo" class="status-opt touch-btn rounded-xl border-2 text-xs font-semibold transition">รับเข้า / รอทำ</button>
+              <button type="button" data-status="doing" class="status-opt touch-btn rounded-xl border-2 text-xs font-semibold transition">กำลังทำ</button>
+              <button type="button" data-status="waiting" class="status-opt touch-btn rounded-xl border-2 text-xs font-semibold transition">รอ (อะไหล่/ลูกค้า)</button>
+              <button type="button" data-status="done" class="status-opt touch-btn rounded-xl border-2 text-xs font-semibold transition">เสร็จพร้อมส่ง</button>
+            </div>
+          </div>
+
+          <!-- Waiting Reason Box (shown only when status === 'waiting') -->
+          <div id="waitingReasonBox" class="hidden rounded-xl p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/60 flex flex-col gap-2">
+            <label class="text-xs font-bold text-amber-800 dark:text-amber-300">รออะไรอยู่? (กดเลือกแท็กหรือพิมพ์เพิ่ม)</label>
+            <div id="addWaitTagsContainer" class="flex flex-wrap gap-1.5"></div>
+            <input id="inputWaitReason" type="text" placeholder="ระบุเหตุผลที่รอเพิ่มเติม เช่น รอเม็ดมะยมจากศูนย์..."
+                   class="w-full h-10 px-3 rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-xs sm:text-sm outline-none focus:border-amber-500">
+          </div>
+
+          <!-- Assignee Chips -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-slate-300 mb-1.5">ผู้รับผิดชอบ</label>
+            <div id="addAssigneeChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Due Date + Quick Shortcuts -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 dark:text-slate-300 mb-1">กำหนดส่ง</label>
+              <input id="inputDueDate" type="date" class="w-full h-11 px-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm tabular-nums outline-none focus:border-blue-500">
+            </div>
+            <div class="flex items-end gap-1.5 flex-wrap">
+              <button type="button" data-due-offset="0" class="due-shortcut h-11 px-2.5 rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 hover:bg-gray-100 text-xs font-semibold">วันนี้</button>
+              <button type="button" data-due-offset="1" class="due-shortcut h-11 px-2.5 rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 hover:bg-gray-100 text-xs font-semibold">พรุ่งนี้</button>
+              <button type="button" data-due-offset="3" class="due-shortcut h-11 px-2.5 rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 hover:bg-gray-100 text-xs font-semibold">+3 วัน</button>
+              <button type="button" data-due-offset="7" class="due-shortcut h-11 px-2.5 rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 hover:bg-gray-100 text-xs font-semibold">+7 วัน</button>
+            </div>
+          </div>
+
+          <!-- Customer & Price -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 dark:text-slate-300 mb-1">ชื่อลูกค้า / เบอร์โทร</label>
+              <input id="inputCustomer" type="text" placeholder="เช่น คุณสมชาย 081-xxx-xxxx"
+                     class="w-full h-11 px-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm outline-none focus:border-blue-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 dark:text-slate-300 mb-1">ราคาประเมิน (บาท)</label>
+              <input id="inputPrice" type="number" min="0" placeholder="เช่น 1500"
+                     class="w-full h-11 px-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm tabular-nums outline-none focus:border-blue-500">
+            </div>
+          </div>
+
+          <!-- Handwritten Notes / Visual Condition -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-slate-300 mb-1">รายละเอียด / อาการเสีย / ข้อความลายมือ</label>
+            <textarea id="inputNotes" rows="2" placeholder="เช่น เปลี่ยนถ่าน, ล้างเครื่อง, เช็กกันน้ำ..."
+                      class="w-full p-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm outline-none focus:border-blue-500 resize-y"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-slate-300 mb-1">สภาพนาฬิกาที่สังเกตเห็น (รอย/กระจก/สาย)</label>
+            <textarea id="inputVisualNotes" rows="2" placeholder="เช่น หน้าปัดดำ สายเหล็กมีรอยขนแมว..."
+                      class="w-full p-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm outline-none focus:border-blue-500 resize-y"></textarea>
+          </div>
+
+          <!-- Form Submit -->
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-200 dark:border-slate-700">
+            <button id="cancelAddModalBtn" type="button" class="touch-btn px-5 rounded-xl border border-gray-300 dark:border-slate-600 text-sm font-semibold hover:bg-gray-100 dark:hover:bg-slate-700 transition">ยกเลิก</button>
+            <button type="submit" class="touch-btn px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">บันทึกงานเข้าระบบ</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: JOB DETAIL DRAWER ================= -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-end">
+    <div class="bg-white dark:bg-slate-800 w-full max-w-2xl h-full shadow-2xl border-l border-gray-200 dark:border-slate-700 flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="px-4 sm:px-6 py-3.5 border-b border-gray-200 dark:border-slate-700 flex items-center justify-between bg-gray-50/70 dark:bg-slate-900/50 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="detailCodeBadge" class="px-3 py-1 rounded-xl bg-slate-900 dark:bg-blue-600 text-white font-extrabold text-lg tabular-nums shrink-0">#000</span>
+          <div class="min-w-0">
+            <h2 id="detailTitleDisplay" class="font-bold text-base sm:text-lg truncate">ชื่องาน</h2>
+            <p id="detailUpdatedText" class="text-[11px] text-gray-500 dark:text-slate-400">อัปเดตล่าสุด</p>
+          </div>
+        </div>
+        <button id="closeDetailModalBtn" type="button" class="touch-btn w-10 rounded-xl hover:bg-gray-200 dark:hover:bg-slate-700 flex items-center justify-center text-gray-500 shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-5">
+        <!-- Quick Status Bar -->
+        <div>
+          <label class="block text-xs font-bold text-gray-500 dark:text-slate-400 mb-2">เปลี่ยนสถานะงาน (แตะครั้งเดียว)</label>
+          <div id="detailStatusBtns" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Waiting Reason Editor (when waiting) -->
+        <div id="detailWaitBox" class="hidden rounded-xl p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/60 flex flex-col gap-2">
+          <label class="text-xs font-bold text-amber-800 dark:text-amber-300">ระบุเหตุผลที่รอ</label>
+          <div id="detailWaitTags" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex gap-2">
+            <input id="detailWaitInput" type="text" placeholder="เช่น รออะไหล่สายแท้..." class="flex-1 h-10 px-3 rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-sm outline-none">
+            <button id="saveDetailWaitBtn" type="button" class="h-10 px-4 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">บันทึก</button>
+          </div>
+        </div>
+
+        <!-- Photos Gallery -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-bold text-gray-500 dark:text-slate-400">รูปภาพงาน (แตะเพื่อซูมดูรอย/ลายมือ)</label>
+            <label class="h-9 px-3 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              เพิ่มรูปเพิ่มเติม
+              <input id="detailAddPhotoInput" type="file" accept="image/*" class="hidden">
+            </label>
+          </div>
+          <div id="detailPhotoGallery" class="flex gap-2.5 overflow-x-auto pb-2">
+            <!-- Photos injected by JS -->
+          </div>
+        </div>
+
+        <!-- Editable Metadata Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gray-50 dark:bg-slate-900/50 p-3.5 rounded-2xl border border-gray-200 dark:border-slate-700">
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-500 dark:text-slate-400 mb-1">ระดับความสำคัญ</label>
+            <select id="detailPrioritySelect" class="w-full h-10 px-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm font-semibold">
+              <option value="urgent">ด่วนมาก</option>
+              <option value="high">สำคัญ</option>
+              <option value="normal">ปกติ</option>
+              <option value="low">ไม่ด่วน</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-500 dark:text-slate-400 mb-1">ผู้รับผิดชอบ</label>
+            <select id="detailAssigneeSelect" class="w-full h-10 px-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-500 dark:text-slate-400 mb-1">กำหนดส่ง</label>
+            <input id="detailDueDateInput" type="date" class="w-full h-10 px-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm tabular-nums">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-500 dark:text-slate-400 mb-1">ราคาประเมิน (บาท)</label>
+            <input id="detailPriceInput" type="number" class="w-full h-10 px-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm tabular-nums">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-gray-500 dark:text-slate-400 mb-1">ลูกค้า / เบอร์โทร</label>
+            <input id="detailCustomerInput" type="text" class="w-full h-10 px-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-gray-500 dark:text-slate-400 mb-1">รายละเอียด / อาการเสีย</label>
+            <textarea id="detailNotesInput" rows="2" class="w-full p-2.5 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-gray-500 dark:text-slate-400 mb-1">สภาพนาฬิกาที่สังเกตเห็น</label>
+            <textarea id="detailVisualInput" rows="2" class="w-full p-2.5 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm"></textarea>
+          </div>
+          <div class="sm:col-span-2 flex justify-end">
+            <button id="saveDetailFieldsBtn" type="button" class="touch-btn px-5 rounded-xl bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 text-white text-sm font-bold transition">บันทึกการแก้ไข</button>
+          </div>
+        </div>
+
+        <!-- Checklist -->
+        <div>
+          <label class="block text-xs font-bold text-gray-500 dark:text-slate-400 mb-2">ขั้นตอนการทำงาน (Checklist)</label>
+          <div id="detailChecklist" class="flex flex-col gap-1.5"></div>
+        </div>
+
+        <!-- Activity Timeline -->
+        <div>
+          <label class="block text-xs font-bold text-gray-500 dark:text-slate-400 mb-2">ประวัติการอัปเดต</label>
+          <div id="detailHistory" class="flex flex-col gap-2 border-l-2 border-gray-200 dark:border-slate-700 pl-3 ml-1"></div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="pt-3 border-t border-gray-200 dark:border-slate-700 flex justify-between items-center">
+          <button id="deleteJobBtn" type="button" class="touch-btn px-4 rounded-xl border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 text-xs font-bold flex items-center gap-1.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 0V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2"/></svg>
+            ลบงานนี้ถาวร
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: LIGHTBOX ZOOM ================= -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-[60] bg-black/95 flex flex-col">
+    <div class="flex items-center justify-between px-4 py-3 text-white bg-black/50 backdrop-blur-sm">
+      <div class="flex items-center gap-2">
+        <button id="zoomOutBtn" type="button" class="touch-btn w-11 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold text-lg">-</button>
+        <span id="zoomLevelText" class="text-sm font-semibold tabular-nums w-14 text-center">100%</span>
+        <button id="zoomInBtn" type="button" class="touch-btn w-11 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold text-lg">+</button>
+        <button id="zoomResetBtn" type="button" class="touch-btn px-3 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold">รีเซ็ต</button>
+      </div>
+      <button id="closeLightboxBtn" type="button" class="touch-btn w-11 rounded-xl bg-white/15 hover:bg-red-600 flex items-center justify-center">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="flex-1 overflow-auto flex items-center justify-center p-4">
+      <img id="lightboxImg" src="" alt="ภาพขยาย" class="max-w-full max-h-full object-contain select-none">
+    </div>
+  </div>
+
+  <!-- ================= MODAL: DAILY SUMMARY ================= -->
+  <div id="summaryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-2xl w-full max-w-lg flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-200 dark:border-slate-700 flex items-center justify-between">
+        <h2 class="font-bold text-base">สรุปงานประจำวัน (สำหรับส่ง LINE / แชท)</h2>
+        <button id="closeSummaryModalBtn" type="button" class="w-9 h-9 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-700 flex items-center justify-center text-gray-500">✕</button>
+      </div>
+      <div class="p-4">
+        <textarea id="summaryTextarea" readonly rows="12" class="w-full p-3 rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-900 text-sm font-mono leading-relaxed outline-none"></textarea>
+      </div>
+      <div class="px-5 py-3 border-t border-gray-200 dark:border-slate-700 flex justify-end gap-2">
+        <button id="copySummaryBtn" type="button" class="touch-btn px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center gap-2 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          คัดลอกข้อความ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SETTINGS & BACKUP ================= -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
+      <div class="px-5 py-3.5 border-b border-gray-200 dark:border-slate-700 flex items-center justify-between bg-gray-50/70 dark:bg-slate-900/50">
+        <h2 class="font-bold text-base">ตั้งค่า & สำรองข้อมูล (IndexedDB)</h2>
+        <button id="closeSettingsModalBtn" type="button" class="w-9 h-9 rounded-xl hover:bg-gray-200 dark:hover:bg-slate-700 flex items-center justify-center text-gray-500">✕</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 flex flex-col gap-5 text-sm">
+        <!-- Storage Stats -->
+        <div class="rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="font-bold text-blue-900 dark:text-blue-300">พื้นที่จัดเก็บในเครื่อง (IndexedDB)</p>
+            <p id="storageStatsText" class="text-xs text-blue-700 dark:text-blue-400 mt-0.5 tabular-nums">กำลังคำนวณ...</p>
+          </div>
+          <button id="clearDemoJobsBtn" type="button" class="h-10 px-3.5 rounded-xl bg-white dark:bg-slate-800 border border-red-200 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 text-xs font-bold">ลบข้อมูลตัวอย่างทั้งหมด</button>
+        </div>
+
+        <!-- Gemini API Key -->
+        <div>
+          <label class="block font-bold mb-1">Gemini API Key (เสริม สำหรับกรณีนำไฟล์ไปเปิดนอก Preview)</label>
+          <input id="settingApiKey" type="password" placeholder="เว้นว่างไว้ได้หากใช้งานผ่านหน้า Preview"
+                 class="w-full h-11 px-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm outline-none focus:border-blue-500">
+          <p class="text-[11px] text-gray-500 dark:text-slate-400 mt-1">เก็บไว้ใน localStorage ของเครื่องคุณเท่านั้น ไม่ส่งไปที่อื่น</p>
+        </div>
+
+        <!-- Assignees Editor -->
+        <div>
+          <label class="block font-bold mb-1">รายชื่อผู้รับผิดชอบ (คั่นด้วยลูกน้ำ ,)</label>
+          <input id="settingAssignees" type="text" class="w-full h-11 px-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm outline-none focus:border-blue-500">
+        </div>
+
+        <!-- Wait Tags Editor -->
+        <div>
+          <label class="block font-bold mb-1">แท็ก "รออะไร" ที่ใช้บ่อย (คั่นด้วยลูกน้ำ ,)</label>
+          <input id="settingWaitTags" type="text" class="w-full h-11 px-3 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm outline-none focus:border-blue-500">
+        </div>
+
+        <div class="flex justify-end">
+          <button id="saveSettingsBtn" type="button" class="touch-btn px-5 rounded-xl bg-slate-900 dark:bg-blue-600 text-white font-bold text-sm">บันทึกการตั้งค่า</button>
+        </div>
+
+        <!-- Backup Export / Import -->
+        <div class="pt-4 border-t border-gray-200 dark:border-slate-700 flex flex-col gap-3">
+          <p class="font-bold">สำรองและกู้คืนข้อมูล (.json)</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="exportWithPhotosBtn" type="button" class="touch-btn px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold">ส่งออกไฟล์ทั้งหมด (รวมรูปภาพ)</button>
+            <button id="exportNoPhotosBtn" type="button" class="touch-btn px-4 rounded-xl border border-emerald-600 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 text-xs sm:text-sm font-semibold">ส่งออกเฉพาะข้อมูล (ไม่รวมรูป)</button>
+            <label class="touch-btn px-4 rounded-xl border border-blue-600 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 text-xs sm:text-sm font-semibold flex items-center cursor-pointer">
+              นำเข้าไฟล์สำรอง (.json)
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden">
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST CONTAINER ================= -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- ================= APPLICATION JAVASCRIPT ================= -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & DEFAULT CONFIG
+    // =========================================================================
+    const DB_NAME = 'WatchFlowIPadDB';
+    const DB_VERSION = 1;
+    const STORE_JOBS = 'jobs';
+
+    const DEFAULT_SETTINGS = {
+      apiKey: '',
+      assignees: ['ช่าง A', 'ช่าง B', 'ช่าง C', 'หน้าร้าน'],
+      waitTags: ['รออะไหล่', 'รอลูกค้ายืนยันราคา', 'รอเช็คกันน้ำ/ทดเวลา', 'รอช่างนอก/ส่งศูนย์', 'รอข้อมูลเพิ่ม']
+    };
+
+    const STATUS_META = {
+      todo:     { label: 'รับเข้า / รอทำ',     short: 'รับเข้า',   color: 'bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-200', border: 'border-slate-300 dark:border-slate-600', dot: 'bg-slate-500' },
+      doing:    { label: 'กำลังทำ',            short: 'กำลังทำ',   color: 'bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',     border: 'border-blue-300 dark:border-blue-700',   dot: 'bg-blue-500' },
+      waiting:  { label: 'รอ (อะไหล่/ลูกค้า)', short: 'รอ',       color: 'bg-amber-50 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300', border: 'border-amber-300 dark:border-amber-700', dot: 'bg-amber-500' },
+      done:     { label: 'เสร็จพร้อมส่ง',       short: 'เสร็จแล้ว', color: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300', border: 'border-emerald-300 dark:border-emerald-700', dot: 'bg-emerald-500' },
+      archived: { label: 'ส่งมอบแล้ว',         short: 'ส่งมอบแล้ว', color: 'bg-gray-100 text-gray-500 dark:bg-slate-800 dark:text-slate-400',     border: 'border-gray-200 dark:border-slate-700',   dot: 'bg-gray-400' }
+    };
+
+    const PRIORITY_META = {
+      urgent: { label: 'ด่วนมาก', rank: 4, badge: 'bg-red-600 text-white', activeBtn: 'border-red-600 bg-red-600 text-white', idleBtn: 'border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 bg-red-50/50 dark:bg-red-900/20' },
+      high:   { label: 'สำคัญ',   rank: 3, badge: 'bg-orange-500 text-white', activeBtn: 'border-orange-500 bg-orange-500 text-white', idleBtn: 'border-orange-200 dark:border-orange-800 text-orange-600 dark:text-orange-400 bg-orange-50/50 dark:bg-orange-900/20' },
+      normal: { label: 'ปกติ',    rank: 2, badge: 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300', activeBtn: 'border-blue-600 bg-blue-600 text-white', idleBtn: 'border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-900/20' },
+      low:    { label: 'ไม่ด่วน', rank: 1, badge: 'bg-gray-200 text-gray-700 dark:bg-slate-700 dark:text-slate-300', activeBtn: 'border-slate-600 bg-slate-600 text-white', idleBtn: 'border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-400 bg-gray-50 dark:bg-slate-800' }
+    };
+
+    const DEFAULT_CHECKLIST = [
+      'ตรวจเช็กรับเข้า',
+      'เปิดเช็กเครื่อง',
+      'สั่ง/เปลี่ยนอะไหล่',
+      'เทสต์เดิน/กันน้ำ',
+      'พร้อมส่งมอบ'
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT
+    // =========================================================================
+    let db = null;
+    let jobs = [];
+    let settings = loadSettings();
+    let currentView = 'kanban'; // 'kanban' | 'list'
+    let activeKpiFilter = 'active'; // 'active' | 'urgent' | 'todo' | 'doing' | 'waiting' | 'done' | 'overdue' | 'archived'
+    let activeAssigneeFilter = 'all';
+    let currentSort = 'priority_due';
+    let searchQuery = '';
+
+    // Add Modal State
+    let addModalPhotos = []; // array of dataURLs
+    let addSelectedPriority = 'normal';
+    let addSelectedStatus = 'todo';
+    let addSelectedAssignee = settings.assignees[0] || 'หน้าร้าน';
+    let cameraStream = null;
+
+    // Detail Modal State
+    let activeDetailJobId = null;
+
+    // Lightbox State
+    let lightboxScale = 1;
+
+    // =========================================================================
+    // 3. UTILITIES (DATE, TOAST, COMPRESS, SVG DEMO)
+    // =========================================================================
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem('watchflow_settings');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...DEFAULT_SETTINGS, ...parsed };
+        }
+      } catch (e) {}
+      return { ...DEFAULT_SETTINGS };
+    }
+
+    function saveSettingsToLocal() {
+      localStorage.setItem('watchflow_settings', JSON.stringify(settings));
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    function addDaysStr(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+
+    function formatDateShort(dateStr) {
+      if (!dateStr) return 'ไม่ระบุ';
+      const [y, m, d] = dateStr.split('-');
+      if (!y || !m || !d) return dateStr;
+      return `${parseInt(d, 10)}/${parseInt(m, 10)}`;
+    }
+
+    function formatDateTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleString('th-TH', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function isOverdue(job) {
+      if (!job.dueDate || job.status === 'done' || job.status === 'archived') return false;
+      return job.dueDate < getTodayStr();
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-slate-900 dark:bg-slate-700 text-white'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    /**
+     * Compress image to max 1280px long side, JPEG quality 0.78
+     */
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์รูปได้'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('ไฟล์รูปไม่ถูกต้อง'));
+          img.onload = () => {
+            const MAX_SIZE = 1280;
+            let w = img.width;
+            let h = img.height;
+            if (w > MAX_SIZE || h > MAX_SIZE) {
+              if (w > h) { h = Math.round(h * (MAX_SIZE / w)); w = MAX_SIZE; }
+              else { w = Math.round(w * (MAX_SIZE / h)); h = MAX_SIZE; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /**
+     * Generate SVG Data URI simulating a Watch Repair Ticket with a Watch resting on it
+     */
+    function makeDemoTicketSvg(code, brand, note, dialColor) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+          <rect width="480" height="320" fill="#E5E7EB"/>
+          <rect x="28" y="22" width="424" height="276" rx="12" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="2"/>
+          <line x1="48" y1="68" x2="432" y2="68" stroke="#E2E8F0" stroke-width="2"/>
+          <text x="48" y="54" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0F172A">ใบรับซ่อมนาฬิกา [ตัวอย่าง]</text>
+          <text x="355" y="55" font-family="monospace" font-size="22" font-weight="bold" fill="#DC2626">#${code}</text>
+          <text x="48" y="102" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1E293B">${brand}</text>
+          <text x="48" y="132" font-family="sans-serif" font-size="14" fill="#334155">อาการ: ${note}</text>
+          <line x1="48" y1="158" x2="260" y2="158" stroke="#CBD5E1" stroke-dasharray="4 4"/>
+          <text x="48" y="185" font-family="sans-serif" font-size="12" fill="#64748B">สภาพรับเข้า: ตรวจเช็กพร้อมถ่ายรูป</text>
+          <!-- Watch Illustration resting on ticket -->
+          <g transform="translate(345, 185)">
+            <rect x="-18" y="-82" width="36" height="164" rx="8" fill="#475569"/>
+            <circle cx="0" cy="0" r="46" fill="#CBD5E1" stroke="#334155" stroke-width="4"/>
+            <circle cx="0" cy="0" r="38" fill="${dialColor}"/>
+            <line x1="0" y1="0" x2="0" y2="-22" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+            <line x1="0" y1="0" x2="18" y2="8" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="0" cy="0" r="3" fill="#F59E0B"/>
+          </g>
+          <rect x="48" y="250" width="108" height="26" rx="6" fill="#FEF3C7" stroke="#F59E0B"/>
+          <text x="62" y="268" font-family="sans-serif" font-size="12" font-weight="bold" fill="#92400E">[ข้อมูลตัวอย่าง]</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+    }
+
+    // =========================================================================
+    // 4. INDEXED DB LAYER
+    // =========================================================================
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          if (!idb.objectStoreNames.contains(STORE_JOBS)) {
+            idb.createObjectStore(STORE_JOBS, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function dbGetAllJobs() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_JOBS, 'readonly');
+        const req = tx.objectStore(STORE_JOBS).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPutJob(job) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_JOBS, 'readwrite');
+        const req = tx.objectStore(STORE_JOBS).put(job);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDeleteJob(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_JOBS, 'readwrite');
+        const req = tx.objectStore(STORE_JOBS).delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function seedDemoJobsIfEmpty() {
+      const existing = await dbGetAllJobs();
+      if (existing.length > 0) {
+        jobs = existing;
+        return;
+      }
+      const now = Date.now();
+      const demoJobs = [
+        {
+          id: 'demo-041', isDemo: true, code: '041',
+          title: 'Seiko 5 Sports SKX [ตัวอย่าง]',
+          customer: 'คุณธนพล 081-234-5678', price: 1800,
+          priority: 'urgent', status: 'doing', waitReason: '',
+          assignee: 'ช่าง A', dueDate: getTodayStr(),
+          notes: 'ล้างเครื่อง หยอดน้ำมัน เช็กเวลาเดินเร็ววันละ 2 นาที',
+          visualNotes: 'หน้าปัดดำ สายสแตนเลสมีรอยขนแมวเล็กน้อยที่บัคเคิล',
+          photos: [makeDemoTicketSvg('041', 'Seiko 5 Sports', 'ล้างเครื่อง+เช็กเวลา', '#1E293B')],
+          checklist: DEFAULT_CHECKLIST.map((t, i) => ({ text: t, done: i < 2 })),
+          history: [{ time: now - 7200000, text: 'สร้างงานตัวอย่างเข้าระบบ' }, { time: now - 3600000, text: 'เปลี่ยนสถานะเป็น กำลังทำ' }],
+          createdAt: now - 7200000, updatedAt: now - 3600000
+        },
+        {
+          id: 'demo-042', isDemo: true, code: '042',
+          title: 'Omega Seamaster 300M [ตัวอย่าง]',
+          customer: 'คุณวิภา 089-998-7766', price: 4500,
+          priority: 'high', status: 'waiting', waitReason: 'รออะไหล่',
+          assignee: 'ช่าง B', dueDate: addDaysStr(2),
+          notes: 'เปลี่ยนซีลกันน้ำ เม็ดมะยมหลวม เปลี่ยนถ่าน',
+          visualNotes: 'หน้าปัดน้ำเงิน ขอบเบเซลยังสภาพดี',
+          photos: [makeDemoTicketSvg('042', 'Omega Seamaster', 'รอซีล+เม็ดมะยม', '#1D4ED8')],
+          checklist: DEFAULT_CHECKLIST.map((t, i) => ({ text: t, done: i < 2 })),
+          history: [{ time: now - 86400000, text: 'สร้างงานตัวอย่างเข้าระบบ' }, { time: now - 43200000, text: 'เปลี่ยนสถานะเป็น รอ (รออะไหล่)' }],
+          createdAt: now - 86400000, updatedAt: now - 43200000
+        },
+        {
+          id: 'demo-043', isDemo: true, code: '043',
+          title: 'Rolex Datejust 36 [ตัวอย่าง]',
+          customer: 'คุณกิตติ 086-555-4321', price: 6200,
+          priority: 'normal', status: 'todo', waitReason: '',
+          assignee: 'ช่าง A', dueDate: addDaysStr(-1), // Overdue demo
+          notes: 'ขัดตัวเรือนและสาย ล้างเครื่องเต็มระบบ',
+          visualNotes: 'หน้าปัดขาว กระจกไม่มีรอยบิ่น',
+          photos: [makeDemoTicketSvg('043', 'Rolex Datejust 36', 'ขัดสาย+ล้างเครื่อง', '#0F172A')],
+          checklist: DEFAULT_CHECKLIST.map((t, i) => ({ text: t, done: i === 0 })),
+          history: [{ time: now - 172800000, text: 'สร้างงานตัวอย่างเข้าระบบ' }],
+          createdAt: now - 172800000, updatedAt: now - 172800000
+        },
+        {
+          id: 'demo-044', isDemo: true, code: '044',
+          title: 'Casio G-Shock GA-2100 [ตัวอย่าง]',
+          customer: 'คุณภูมิ 092-111-2233', price: 450,
+          priority: 'low', status: 'done', waitReason: '',
+          assignee: 'หน้าร้าน', dueDate: getTodayStr(),
+          notes: 'เปลี่ยนถ่านใหม่ + เทสต์กันน้ำเรียบร้อย',
+          visualNotes: 'ตัวเรือนดำด้าน สภาพใหม่',
+          photos: [makeDemoTicketSvg('044', 'G-Shock GA-2100', 'เปลี่ยนถ่านเรียบร้อย', '#065F46')],
+          checklist: DEFAULT_CHECKLIST.map(t => ({ text: t, done: true })),
+          history: [{ time: now - 25000000, text: 'สร้างงานตัวอย่างเข้าระบบ' }, { time: now - 1800000, text: 'เปลี่ยนสถานะเป็น เสร็จพร้อมส่ง' }],
+          createdAt: now - 25000000, updatedAt: now - 1800000
+        }
+      ];
+      for (const j of demoJobs) {
+        await dbPutJob(j);
+      }
+      jobs = demoJobs;
+    }
+
+    // =========================================================================
+    // 5. FILTERING, SORTING & RENDERING
+    // =========================================================================
+    function getFilteredJobs() {
+      const q = searchQuery.trim().toLowerCase();
+      return jobs
+        .filter(j => {
+          // KPI Filter
+          if (activeKpiFilter === 'active' && j.status === 'archived') return false;
+          if (activeKpiFilter === 'urgent' && (j.priority !== 'urgent' || j.status === 'archived')) return false;
+          if (activeKpiFilter === 'todo' && j.status !== 'todo') return false;
+          if (activeKpiFilter === 'doing' && j.status !== 'doing') return false;
+          if (activeKpiFilter === 'waiting' && j.status !== 'waiting') return false;
+          if (activeKpiFilter === 'done' && j.status !== 'done') return false;
+          if (activeKpiFilter === 'overdue' && !isOverdue(j)) return false;
+          if (activeKpiFilter === 'archived' && j.status !== 'archived') return false;
+
+          // Assignee Filter
+          if (activeAssigneeFilter !== 'all' && j.assignee !== activeAssigneeFilter) return false;
+
+          // Search Query
+          if (q) {
+            const hay = `${j.code} ${j.title} ${j.customer} ${j.notes} ${j.visualNotes} ${j.waitReason} ${j.assignee}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (currentSort === 'code') {
+            return (a.code || '').localeCompare(b.code || '', undefined, { numeric: true });
+          }
+          if (currentSort === 'updated') {
+            return (b.updatedAt || 0) - (a.updatedAt || 0);
+          }
+          if (currentSort === 'overdue_first') {
+            const oa = isOverdue(a) ? 1 : 0;
+            const ob = isOverdue(b) ? 1 : 0;
+            if (oa !== ob) return ob - oa;
+          }
+          // Default: priority_due
+          const pa = PRIORITY_META[a.priority]?.rank || 0;
+          const pb = PRIORITY_META[b.priority]?.rank || 0;
+          if (pa !== pb) return pb - pa;
+          const da = a.dueDate || '9999-12-31';
+          const dbd = b.dueDate || '9999-12-31';
+          return da.localeCompare(dbd);
+        });
+    }
+
+    function renderKpiBar() {
+      const counts = {
+        active: jobs.filter(j => j.status !== 'archived').length,
+        urgent: jobs.filter(j => j.priority === 'urgent' && j.status !== 'archived').length,
+        todo: jobs.filter(j => j.status === 'todo').length,
+        doing: jobs.filter(j => j.status === 'doing').length,
+        waiting: jobs.filter(j => j.status === 'waiting').length,
+        done: jobs.filter(j => j.status === 'done').length,
+        overdue: jobs.filter(j => isOverdue(j)).length,
+        archived: jobs.filter(j => j.status === 'archived').length
+      };
+
+      const items = [
+        { key: 'active', label: 'ทั้งหมดที่ค้าง', count: counts.active, cls: 'text-slate-800 dark:text-slate-200' },
+        { key: 'urgent', label: 'ด่วนมาก', count: counts.urgent, cls: 'text-red-600 dark:text-red-400' },
+        { key: 'todo', label: 'รับเข้า/รอทำ', count: counts.todo, cls: 'text-slate-600 dark:text-slate-300' },
+        { key: 'doing', label: 'กำลังทำ', count: counts.doing, cls: 'text-blue-600 dark:text-blue-400' },
+        { key: 'waiting', label: 'รอ (อะไหล่/ลูกค้า)', count: counts.waiting, cls: 'text-amber-600 dark:text-amber-400' },
+        { key: 'done', label: 'เสร็จพร้อมส่ง', count: counts.done, cls: 'text-emerald-600 dark:text-emerald-400' },
+        { key: 'overdue', label: 'เลยกำหนด', count: counts.overdue, cls: 'text-rose-600 dark:text-rose-400' },
+        { key: 'archived', label: 'ส่งมอบแล้ว', count: counts.archived, cls: 'text-gray-500 dark:text-slate-400' }
+      ];
+
+      const bar = document.getElementById('kpiFilterBar');
+      bar.innerHTML = items.map(it => {
+        const isActive = activeKpiFilter === it.key;
+        return `
+          <button type="button" data-kpi="${it.key}"
+                  class="shrink-0 h-10 px-3 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${
+                    isActive
+                      ? 'bg-slate-900 dark:bg-blue-600 text-white border-slate-900 dark:border-blue-600 shadow-sm'
+                      : 'bg-gray-50 dark:bg-slate-900/60 border-gray-200 dark:border-slate-700 hover:bg-gray-100 dark:hover:bg-slate-700 ' + it.cls
+                  }">
+            <span>${it.label}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
+              isActive ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600'
+            }">${it.count}</span>
+          </button>`;
+      }).join('');
+
+      bar.querySelectorAll('button[data-kpi]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeKpiFilter = btn.dataset.kpi;
+          renderAll();
+        });
+      });
+    }
+
+    function renderAssigneeFilterDropdown() {
+      const sel = document.getElementById('filterAssignee');
+      const prev = sel.value || activeAssigneeFilter;
+      sel.innerHTML = `<option value="all">ผู้รับผิดชอบ: ทุกคน</option>` +
+        settings.assignees.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      sel.value = settings.assignees.includes(prev) ? prev : 'all';
+    }
+
+    function renderKanban(filtered) {
+      const board = document.getElementById('kanbanView');
+      const cols = ['todo', 'doing', 'waiting', 'done'];
+
+      board.innerHTML = cols.map(statusKey => {
+        const meta = STATUS_META[statusKey];
+        const colJobs = filtered.filter(j => j.status === statusKey);
+
+        const cardsHtml = colJobs.length === 0
+          ? `<div class="py-10 text-center text-xs text-gray-400 dark:text-slate-500 border border-dashed border-gray-200 dark:border-slate-700 rounded-xl">ไม่มีงานในช่องนี้</div>`
+          : colJobs.map(j => renderJobCard(j)).join('');
+
+        return `
+          <div class="kanban-col bg-gray-100/80 dark:bg-slate-800/60 rounded-2xl border border-gray-200/80 dark:border-slate-700/80 p-2.5 flex flex-col gap-2.5 min-h-[300px]" data-col-status="${statusKey}">
+            <div class="flex items-center justify-between px-1.5 py-1">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${meta.dot}"></span>
+                <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100">${meta.label}</h3>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 text-xs font-bold tabular-nums">${colJobs.length}</span>
+            </div>
+            <div class="flex flex-col gap-2.5">
+              ${cardsHtml}
+            </div>
+          </div>`;
+      }).join('');
+
+      // Attach Drag & Drop events (for mouse/desktop users)
+      board.querySelectorAll('.kanban-col').forEach(col => {
+        col.addEventListener('dragover', e => {
+          e.preventDefault();
+          col.classList.add('kanban-drag-over');
+        });
+        col.addEventListener('dragleave', () => col.classList.remove('kanban-drag-over'));
+        col.addEventListener('drop', async e => {
+          e.preventDefault();
+          col.classList.remove('kanban-drag-over');
+          const jobId = e.dataTransfer.getData('text/plain');
+          const newStatus = col.dataset.colStatus;
+          if (jobId && newStatus) {
+            await quickUpdateStatus(jobId, newStatus);
+          }
+        });
+      });
+
+      attachCardListeners(board);
+    }
+
+    function renderJobCard(j) {
+      const pMeta = PRIORITY_META[j.priority] || PRIORITY_META.normal;
+      const overdue = isOverdue(j);
+      const thumb = j.photos && j.photos[0]
+        ? `<img src="${j.photos[0]}" alt="" class="w-14 h-14 rounded-xl object-cover border border-gray-200 dark:border-slate-600 shrink-0">`
+        : `<div class="w-14 h-14 rounded-xl bg-gray-100 dark:bg-slate-700 flex items-center justify-center text-gray-400 shrink-0">
+             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><polyline points="12 9 12 12 14 13"/></svg>
+           </div>`;
+
+      return `
+        <article draggable="true" data-job-id="${j.id}"
+                 class="job-card cursor-pointer bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-3 shadow-sm hover:shadow-md hover:border-blue-400 dark:hover:border-blue-500 transition flex flex-col gap-2.5">
+          <div class="flex items-start gap-2.5">
+            ${thumb}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-extrabold text-base tabular-nums text-slate-900 dark:text-white">#${escapeHtml(j.code)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${pMeta.badge}">${pMeta.label}</span>
+              </div>
+              <h4 class="font-semibold text-sm text-slate-800 dark:text-slate-100 truncate mt-0.5">${escapeHtml(j.title)}</h4>
+              ${j.notes ? `<p class="text-[11px] text-gray-500 dark:text-slate-400 truncate">${escapeHtml(j.notes)}</p>` : ''}
+            </div>
+          </div>
+
+          ${j.status === 'waiting' && j.waitReason ? `
+            <div class="px-2.5 py-1.5 rounded-lg bg-amber-100 dark:bg-amber-900/40 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs font-bold flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span class="truncate">รอ: ${escapeHtml(j.waitReason)}</span>
+            </div>
+          ` : ''}
+
+          <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-gray-100 dark:border-slate-700/70 text-[11px]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-md font-semibold tabular-nums ${
+                overdue ? 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300 font-bold' : 'bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-300'
+              }">${overdue ? 'เลยกำหนด ' : 'ส่ง '}${formatDateShort(j.dueDate)}</span>
+              <span class="text-gray-500 dark:text-slate-400 truncate">${escapeHtml(j.assignee)}</span>
+            </div>
+            <!-- Quick Move Dropdown (iPad touch friendly) -->
+            <select data-quick-move="${j.id}" onclick="event.stopPropagation()"
+                    class="h-8 px-2 rounded-lg border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-900 text-[11px] font-semibold outline-none">
+              <option value="todo" ${j.status === 'todo' ? 'selected' : ''}>ย้าย: รับเข้า</option>
+              <option value="doing" ${j.status === 'doing' ? 'selected' : ''}>ย้าย: กำลังทำ</option>
+              <option value="waiting" ${j.status === 'waiting' ? 'selected' : ''}>ย้าย: รอ</option>
+              <option value="done" ${j.status === 'done' ? 'selected' : ''}>ย้าย: เสร็จแล้ว</option>
+              <option value="archived" ${j.status === 'archived' ? 'selected' : ''}>ส่งมอบแล้ว</option>
+            </select>
+          </div>
+        </article>`;
+    }
+
+    function renderPriorityList(filtered) {
+      const tbody = document.getElementById('listTableBody');
+      const empty = document.getElementById('listEmptyState');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = filtered.map(j => {
+        const sMeta = STATUS_META[j.status] || STATUS_META.todo;
+        const pMeta = PRIORITY_META[j.priority] || PRIORITY_META.normal;
+        const overdue = isOverdue(j);
+        const thumb = j.photos && j.photos[0]
+          ? `<img src="${j.photos[0]}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 dark:border-slate-600">`
+          : `<div class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-slate-700"></div>`;
+
+        return `
+          <tr data-job-id="${j.id}" class="job-row cursor-pointer hover:bg-blue-50/50 dark:hover:bg-slate-700/40 transition">
+            <td class="px-3 py-2.5 font-extrabold tabular-nums text-slate-900 dark:text-white whitespace-nowrap">#${escapeHtml(j.code)}</td>
+            <td class="px-3 py-2.5">${thumb}</td>
+            <td class="px-3 py-2.5">
+              <div class="font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(j.title)}</div>
+              <div class="text-xs text-gray-500 dark:text-slate-400 truncate max-w-xs">${escapeHtml(j.notes || '')}</div>
+            </td>
+            <td class="px-3 py-2.5 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${sMeta.color}">${sMeta.short}</span>
+            </td>
+            <td class="px-3 py-2.5 whitespace-nowrap">
+              ${j.status === 'waiting' && j.waitReason
+                ? `<span class="px-2 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-bold">${escapeHtml(j.waitReason)}</span>`
+                : '<span class="text-gray-300 dark:text-slate-600">-</span>'}
+            </td>
+            <td class="px-3 py-2.5 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md text-xs font-bold ${pMeta.badge}">${pMeta.label}</span>
+            </td>
+            <td class="px-3 py-2.5 whitespace-nowrap tabular-nums text-xs ${overdue ? 'text-red-600 font-bold' : ''}">
+              ${overdue ? 'เลย ' : ''}${formatDateShort(j.dueDate)}
+            </td>
+            <td class="px-3 py-2.5 whitespace-nowrap text-xs font-medium">${escapeHtml(j.assignee)}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap text-right" onclick="event.stopPropagation()">
+              <select data-quick-move="${j.id}" class="h-9 px-2 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-semibold">
+                <option value="todo" ${j.status === 'todo' ? 'selected' : ''}>รับเข้า</option>
+                <option value="doing" ${j.status === 'doing' ? 'selected' : ''}>กำลังทำ</option>
+                <option value="waiting" ${j.status === 'waiting' ? 'selected' : ''}>รอ</option>
+                <option value="done" ${j.status === 'done' ? 'selected' : ''}>เสร็จแล้ว</option>
+                <option value="archived" ${j.status === 'archived' ? 'selected' : ''}>ส่งมอบแล้ว</option>
+              </select>
+            </td>
+          </tr>`;
+      }).join('');
+
+      attachCardListeners(tbody);
+    }
+
+    function attachCardListeners(container) {
+      container.querySelectorAll('[data-job-id]').forEach(el => {
+        el.addEventListener('click', () => openDetailModal(el.dataset.jobId));
+        el.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', el.dataset.jobId);
+        });
+      });
+      container.querySelectorAll('select[data-quick-move]').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          await quickUpdateStatus(sel.dataset.quickMove, sel.value);
+        });
+      });
+    }
+
+    async function quickUpdateStatus(jobId, newStatus) {
+      const job = jobs.find(j => j.id === jobId);
+      if (!job || job.status === newStatus) return;
+      job.status = newStatus;
+      job.updatedAt = Date.now();
+      job.history = job.history || [];
+      job.history.push({ time: Date.now(), text: `เปลี่ยนสถานะเป็น ${STATUS_META[newStatus].label}` });
+      await dbPutJob(job);
+      showToast(`ย้าย #${job.code} ไปที่ "${STATUS_META[newStatus].short}" แล้ว`, 'success');
+      renderAll();
+    }
+
+    function renderAll() {
+      renderKpiBar();
+      renderAssigneeFilterDropdown();
+      const filtered = getFilteredJobs();
+
+      const kanbanEl = document.getElementById('kanbanView');
+      const listEl = document.getElementById('listView');
+      if (currentView === 'kanban') {
+        kanbanEl.classList.remove('hidden');
+        listEl.classList.add('hidden');
+        renderKanban(filtered);
+      } else {
+        kanbanEl.classList.add('hidden');
+        listEl.classList.remove('hidden');
+        renderPriorityList(filtered);
+      }
+    }
+
+    // =========================================================================
+    // 6. ADD JOB MODAL + CAMERA + GEMINI VISION AI
+    // =========================================================================
+    function openAddModal() {
+      addModalPhotos = [];
+      addSelectedPriority = 'normal';
+      addSelectedStatus = 'todo';
+      addSelectedAssignee = settings.assignees[0] || 'หน้าร้าน';
+      document.getElementById('addJobForm').reset();
+      document.getElementById('inputDueDate').value = addDaysStr(2);
+      document.getElementById('aiStatusBox').classList.add('hidden');
+      updateAddImagePreviewUI();
+      renderAddSelectors();
+      document.getElementById('addJobModal').classList.remove('hidden');
+    }
+
+    function closeAddModal() {
+      stopCamera();
+      document.getElementById('addJobModal').classList.add('hidden');
+    }
+
+    function renderAddSelectors() {
+      // Priority
+      document.querySelectorAll('#prioritySelector .priority-opt').forEach(btn => {
+        const p = btn.dataset.priority;
+        const meta = PRIORITY_META[p];
+        btn.className = `priority-opt touch-btn rounded-xl border-2 text-xs font-bold transition ${p === addSelectedPriority ? meta.activeBtn : meta.idleBtn}`;
+      });
+      // Status
+      document.querySelectorAll('#statusSelector .status-opt').forEach(btn => {
+        const s = btn.dataset.status;
+        const active = s === addSelectedStatus;
+        btn.className = `status-opt touch-btn rounded-xl border-2 text-xs font-semibold transition ${
+          active ? 'border-slate-900 dark:border-blue-500 bg-slate-900 dark:bg-blue-600 text-white' : 'border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-300'
+        }`;
+      });
+      // Wait Reason Box
+      const waitBox = document.getElementById('waitingReasonBox');
+      if (addSelectedStatus === 'waiting') waitBox.classList.remove('hidden');
+      else waitBox.classList.add('hidden');
+
+      // Wait Tags
+      const waitTagsCont = document.getElementById('addWaitTagsContainer');
+      waitTagsCont.innerHTML = settings.waitTags.map(tag => `
+        <button type="button" data-wait-tag="${escapeHtml(tag)}"
+                class="h-9 px-3 rounded-lg bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 hover:bg-amber-100 text-xs font-semibold transition">${escapeHtml(tag)}</button>
+      `).join('');
+      waitTagsCont.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          document.getElementById('inputWaitReason').value = b.dataset.waitTag;
+        });
+      });
+
+      // Assignee Chips
+      const assCont = document.getElementById('addAssigneeChips');
+      assCont.innerHTML = settings.assignees.map(a => `
+        <button type="button" data-assignee="${escapeHtml(a)}"
+                class="h-10 px-3.5 rounded-xl border text-xs font-semibold transition ${
+                  a === addSelectedAssignee
+                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                    : 'bg-gray-50 dark:bg-slate-900 border-gray-200 dark:border-slate-600 hover:bg-gray-100'
+                }">${escapeHtml(a)}</button>
+      `).join('');
+      assCont.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          addSelectedAssignee = b.dataset.assignee;
+          renderAddSelectors();
+        });
+      });
+    }
+
+    function updateAddImagePreviewUI() {
+      const placeholder = document.getElementById('photoPlaceholder');
+      const preview = document.getElementById('addImagePreview');
+      const removeBtn = document.getElementById('removeAddImageBtn');
+      const zoomBtn = document.getElementById('zoomAddImageBtn');
+      if (addModalPhotos.length > 0) {
+        placeholder.classList.add('hidden');
+        preview.src = addModalPhotos[0];
+        preview.classList.remove('hidden');
+        removeBtn.classList.remove('hidden');
+        zoomBtn.classList.remove('hidden');
+      } else {
+        placeholder.classList.remove('hidden');
+        preview.src = '';
+        preview.classList.add('hidden');
+        removeBtn.classList.add('hidden');
+        zoomBtn.classList.add('hidden');
+      }
+    }
+
+    async function handleAddImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น', 'warning');
+        return;
+      }
+      try {
+        const compressed = await compressImageFile(file);
+        addModalPhotos = [compressed];
+        updateAddImagePreviewUI();
+        showToast('แนบรูปภาพเรียบร้อย กดปุ่มให้ AI อ่านข้อมูลได้ทันที', 'success');
+      } catch (err) {
+        showToast(err.message || 'ไม่สามารถประมวลผลรูปภาพได้', 'error');
+      }
+    }
+
+    async function startLiveCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('เบราว์เซอร์ไม่รองรับกล้องสด กรุณาใช้ปุ่ม "กล้อง iPad โดยตรง"', 'warning');
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        const video = document.getElementById('cameraVideo');
+        video.srcObject = cameraStream;
+        document.getElementById('cameraContainer').classList.remove('hidden');
+      } catch (err) {
+        showToast('ไม่สามารถเปิดกล้องสดได้ กรุณาใช้ปุ่ม "กล้อง iPad โดยตรง" แทน', 'warning');
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      document.getElementById('cameraContainer').classList.add('hidden');
+    }
+
+    function captureFromCamera() {
+      const video = document.getElementById('cameraVideo');
+      if (!video.videoWidth) return;
+      const MAX_SIZE = 1280;
+      let w = video.videoWidth;
+      let h = video.videoHeight;
+      if (w > MAX_SIZE || h > MAX_SIZE) {
+        if (w > h) { h = Math.round(h * (MAX_SIZE / w)); w = MAX_SIZE; }
+        else { w = Math.round(w * (MAX_SIZE / h)); h = MAX_SIZE; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+      addModalPhotos = [canvas.toDataURL('image/jpeg', 0.78)];
+      stopCamera();
+      updateAddImagePreviewUI();
+      showToast('ถ่ายรูปเรียบร้อยแล้ว', 'success');
+    }
+
+    function highlightInput(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('ai-filled');
+      void el.offsetWidth;
+      el.classList.add('ai-filled');
+    }
+
+    /**
+     * Gemini Vision API Call to extract Watch Ticket JSON
+     */
+    async function extractWithGeminiAI() {
+      if (addModalPhotos.length === 0) {
+        showToast('กรุณาถ่ายรูปหรืออัปโหลดรูปใบรับงานก่อน', 'warning');
+        return;
+      }
+      const statusBox = document.getElementById('aiStatusBox');
+      const btn = document.getElementById('aiExtractBtn');
+      const btnText = document.getElementById('aiExtractBtnText');
+
+      btn.disabled = true;
+      btnText.textContent = 'กำลังให้ AI อ่านรหัสและลายมือ...';
+      statusBox.className = 'rounded-xl p-3 text-xs leading-relaxed border bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200';
+      statusBox.textContent = 'กำลังวิเคราะห์ภาพใบรับงานและนาฬิกาด้วย Gemini Vision...';
+      statusBox.classList.remove('hidden');
+
+      try {
+        const dataUrl = addModalPhotos[0];
+        const base64Data = dataUrl.split(',')[1];
+        const mimeType = (dataUrl.match(/^data:(.*?);base64,/) || [])[1] || 'image/jpeg';
+
+        const apiKey = (settings.apiKey || '').trim();
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const promptText = `คุณคือผู้เชี่ยวชาญร้านซ่อมนาฬิกา วิเคราะห์รูปภาพใบรับงานที่มีนาฬิกาวางทับอยู่ แล้วสกัดข้อมูลเป็น JSON ตาม schema ที่กำหนดเท่านั้น หากข้อมูลไหนมองไม่เห็นหรือไม่แน่ใจให้ใส่สตริงว่าง "" และอธิบายจุดที่ถูกนาฬิกาบังหรืออ่านยากใน uncertaintyNote`;
+
+        const payload = {
+          contents: [{
+            role: 'user',
+            parts: [
+              { text: promptText },
+              { inlineData: { mimeType, data: base64Data } }
+            ]
+          }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                code: { type: 'STRING', description: 'รหัสเลขสั้น ๆ หรือเลขใบรับงาน เช่น 1042, 058, A-12' },
+                title: { type: 'STRING', description: 'ยี่ห้อ/รุ่นนาฬิกา หรือชื่องาน' },
+                customer: { type: 'STRING', description: 'ชื่อลูกค้าและเบอร์โทร ถ้ามี' },
+                handwrittenNotes: { type: 'STRING', description: 'ถอดความลายมือไทย/อังกฤษ อาการเสียหรืองานที่สั่งทำ' },
+                visualNotes: { type: 'STRING', description: 'สภาพนาฬิกาที่วางอยู่บนใบ สีหน้าปัด สาย รอยขีดข่วน' },
+                dueDate: { type: 'STRING', description: 'วันนัดรับรูปแบบ YYYY-MM-DD ถ้ามีเขียน' },
+                uncertaintyNote: { type: 'STRING', description: 'ระบุจุดที่นาฬิกาบังตัวหนังสือหรือลายมืออ่านไม่ชัด' }
+              },
+              required: ['code', 'title', 'customer', 'handwrittenNotes', 'visualNotes', 'dueDate', 'uncertaintyNote']
+            }
+          }
+        };
+
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ไม่สามารถเชื่อมต่อ AI ได้ (หากนำไฟล์ออกไปใช้ข้างนอก กรุณากรอก Gemini API Key ในเมนูตั้งค่า)`);
+        }
+
+        const result = await response.json();
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('AI ไม่ส่งข้อมูลกลับมา');
+
+        const parsed = JSON.parse(rawText);
+
+        if (parsed.code) { document.getElementById('inputCode').value = parsed.code; highlightInput('inputCode'); }
+        if (parsed.title) { document.getElementById('inputTitle').value = parsed.title; highlightInput('inputTitle'); }
+        if (parsed.customer) { document.getElementById('inputCustomer').value = parsed.customer; highlightInput('inputCustomer'); }
+        if (parsed.handwrittenNotes) { document.getElementById('inputNotes').value = parsed.handwrittenNotes; highlightInput('inputNotes'); }
+        if (parsed.visualNotes) { document.getElementById('inputVisualNotes').value = parsed.visualNotes; highlightInput('inputVisualNotes'); }
+        if (parsed.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(parsed.dueDate)) {
+          document.getElementById('inputDueDate').value = parsed.dueDate;
+          highlightInput('inputDueDate');
+        }
+
+        statusBox.className = 'rounded-xl p-3 text-xs leading-relaxed border bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200';
+        statusBox.innerHTML = `<strong>อ่านข้อมูลสำเร็จ!</strong> กรุณาตรวจสอบช่องที่ไฮไลท์สีน้ำเงินก่อนบันทึก` +
+          (parsed.uncertaintyNote ? `<br><span class="text-amber-700 dark:text-amber-300 font-semibold">ข้อควรตรวจสอบ: ${escapeHtml(parsed.uncertaintyNote)}</span>` : '');
+        showToast('AI อ่านข้อมูลจากรูปเรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        statusBox.className = 'rounded-xl p-3 text-xs leading-relaxed border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200';
+        statusBox.innerHTML = `<strong>ไม่สามารถใช้ AI ได้ในขณะนี้:</strong> ${escapeHtml(err.message)}<br>คุณยังสามารถกรอกข้อมูลและบันทึกรูปภาพด้วยตนเองได้ตามปกติ`;
+        showToast('สลับเป็นโหมดกรอกด้วยตนเองได้ทันที', 'warning');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'ให้ AI อ่านข้อมูลจากรูป (รหัส + ลายมือ + นาฬิกา)';
+      }
+    }
+
+    // =========================================================================
+    // 7. DETAIL MODAL (VIEW / EDIT / CHECKLIST / HISTORY / PHOTOS)
+    // =========================================================================
+    function openDetailModal(jobId) {
+      const job = jobs.find(j => j.id === jobId);
+      if (!job) return;
+      activeDetailJobId = jobId;
+      renderDetailModalContent(job);
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function renderDetailModalContent(job) {
+      document.getElementById('detailCodeBadge').textContent = `#${job.code}`;
+      document.getElementById('detailTitleDisplay').textContent = job.title;
+      document.getElementById('detailUpdatedText').textContent = `อัปเดตล่าสุด: ${formatDateTime(job.updatedAt || job.createdAt)}`;
+
+      // Status buttons
+      const sBtns = document.getElementById('detailStatusBtns');
+      sBtns.innerHTML = ['todo', 'doing', 'waiting', 'done', 'archived'].map(k => {
+        const active = job.status === k;
+        return `
+          <button type="button" data-d-status="${k}"
+                  class="touch-btn px-2 rounded-xl border text-xs font-bold transition ${
+                    active ? 'bg-slate-900 dark:bg-blue-600 text-white border-slate-900 dark:border-blue-600' : 'bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-600 hover:bg-gray-50'
+                  }">${STATUS_META[k].short}</button>`;
+      }).join('');
+      sBtns.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', async () => {
+          await quickUpdateStatus(job.id, b.dataset.dStatus);
+          renderDetailModalContent(job);
+        });
+      });
+
+      // Wait Box
+      const waitBox = document.getElementById('detailWaitBox');
+      if (job.status === 'waiting') {
+        waitBox.classList.remove('hidden');
+        document.getElementById('detailWaitInput').value = job.waitReason || '';
+        const wt = document.getElementById('detailWaitTags');
+        wt.innerHTML = settings.waitTags.map(tag => `
+          <button type="button" class="h-8 px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 text-xs font-semibold">${escapeHtml(tag)}</button>
+        `).join('');
+        wt.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('detailWaitInput').value = btn.textContent;
+          });
+        });
+      } else {
+        waitBox.classList.add('hidden');
+      }
+
+      // Photos
+      const gal = document.getElementById('detailPhotoGallery');
+      const photos = job.photos || [];
+      if (photos.length === 0) {
+        gal.innerHTML = `<div class="text-xs text-gray-400 py-4">ยังไม่มีรูปภาพ</div>`;
+      } else {
+        gal.innerHTML = photos.map((src, i) => `
+          <div class="relative shrink-0">
+            <img src="${src}" data-zoom-src="${src}" class="h-28 w-28 sm:h-32 sm:w-32 object-cover rounded-xl border border-gray-200 dark:border-slate-600 cursor-zoom-in">
+            <span class="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded">#${i + 1}</span>
+          </div>`).join('');
+        gal.querySelectorAll('img[data-zoom-src]').forEach(img => {
+          img.addEventListener('click', () => openLightbox(img.dataset.zoomSrc));
+        });
+      }
+
+      // Fields
+      document.getElementById('detailPrioritySelect').value = job.priority || 'normal';
+      const assSel = document.getElementById('detailAssigneeSelect');
+      assSel.innerHTML = settings.assignees.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      assSel.value = settings.assignees.includes(job.assignee) ? job.assignee : (settings.assignees[0] || '');
+      document.getElementById('detailDueDateInput').value = job.dueDate || '';
+      document.getElementById('detailPriceInput').value = job.price || '';
+      document.getElementById('detailCustomerInput').value = job.customer || '';
+      document.getElementById('detailNotesInput').value = job.notes || '';
+      document.getElementById('detailVisualInput').value = job.visualNotes || '';
+
+      // Checklist
+      if (!job.checklist || job.checklist.length === 0) {
+        job.checklist = DEFAULT_CHECKLIST.map(t => ({ text: t, done: false }));
+      }
+      const cl = document.getElementById('detailChecklist');
+      cl.innerHTML = job.checklist.map((item, idx) => `
+        <label class="flex items-center gap-3 p-2.5 rounded-xl bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-700 cursor-pointer hover:bg-gray-100">
+          <input type="checkbox" data-cl-idx="${idx}" ${item.done ? 'checked' : ''} class="w-5 h-5 rounded accent-blue-600">
+          <span class="text-sm ${item.done ? 'line-through text-gray-400' : ''}">${escapeHtml(item.text)}</span>
+        </label>`).join('');
+      cl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', async () => {
+          const i = parseInt(cb.dataset.clIdx, 10);
+          job.checklist[i].done = cb.checked;
+          job.updatedAt = Date.now();
+          await dbPutJob(job);
+          renderDetailModalContent(job);
+        });
+      });
+
+      // History
+      const hist = document.getElementById('detailHistory');
+      hist.innerHTML = (job.history || []).slice().reverse().map(h => `
+        <div class="text-xs">
+          <span class="text-gray-400 tabular-nums">${formatDateTime(h.time)}</span>
+          <span class="ml-2 font-medium text-slate-700 dark:text-slate-200">${escapeHtml(h.text)}</span>
+        </div>`).join('');
+    }
+
+    // =========================================================================
+    // 8. LIGHTBOX ZOOM
+    // =========================================================================
+    function openLightbox(src) {
+      lightboxScale = 1;
+      const img = document.getElementById('lightboxImg');
+      img.src = src;
+      img.style.transform = `scale(1)`;
+      document.getElementById('zoomLevelText').textContent = '100%';
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function setLightboxScale(newScale) {
+      lightboxScale = Math.min(4, Math.max(0.5, newScale));
+      document.getElementById('lightboxImg').style.transform = `scale(${lightboxScale})`;
+      document.getElementById('zoomLevelText').textContent = `${Math.round(lightboxScale * 100)}%`;
+    }
+
+    // =========================================================================
+    // 9. DAILY SUMMARY & BACKUP
+    // =========================================================================
+    function generateDailySummaryText() {
+      const today = new Date().toLocaleDateString('th-TH', { dateStyle: 'long' });
+      const active = jobs.filter(j => j.status !== 'archived');
+      const urgent = active.filter(j => j.priority === 'urgent');
+      const waiting = active.filter(j => j.status === 'waiting');
+      const done = active.filter(j => j.status === 'done');
+
+      let text = `📋 สรุปงาน WatchFlow ประจำวันที่ ${today}\n`;
+      text += `รวมงานค้างทั้งหมด: ${active.length} งาน\n\n`;
+
+      text += `🔴 ด่วนมาก (${urgent.length}):\n`;
+      text += urgent.length ? urgent.map(j => `- #${j.code} ${j.title} (${STATUS_META[j.status].short})`).join('\n') : '- ไม่มี';
+      text += `\n\n🟡 รออะไหล่/ลูกค้า (${waiting.length}):\n`;
+      text += waiting.length ? waiting.map(j => `- #${j.code} ${j.title} [รอ: ${j.waitReason || 'ไม่ระบุ'}]`).join('\n') : '- ไม่มี';
+      text += `\n\n🟢 เสร็จพร้อมส่ง (${done.length}):\n`;
+      text += done.length ? done.map(j => `- #${j.code} ${j.title} (${j.customer || 'ไม่ระบุลูกค้า'})`).join('\n') : '- ไม่มี';
+
+      return text;
+    }
+
+    async function updateStorageStats() {
+      const totalChars = JSON.stringify(jobs).length;
+      const mb = (totalChars / (1024 * 1024)).toFixed(2);
+      document.getElementById('storageStatsText').textContent = `จำนวน ${jobs.length} งาน • ใช้พื้นที่ประมาณ ${mb} MB`;
+    }
+
+    function exportBackup(includePhotos) {
+      const payload = {
+        app: 'WatchFlow iPad',
+        exportedAt: new Date().toISOString(),
+        settings,
+        jobs: includePhotos ? jobs : jobs.map(j => ({ ...j, photos: [] }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `watchflow_backup_${getTodayStr()}${includePhotos ? '_full' : '_lite'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์สำรองข้อมูลเรียบร้อยแล้ว', 'success');
+    }
+
+    // =========================================================================
+    // 10. EVENT BINDINGS & INIT
+    // =========================================================================
+    function bindEvents() {
+      // Dark mode
+      if (localStorage.getItem('watchflow_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+      document.getElementById('darkModeBtn').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        const isDark = document.documentElement.classList.contains('dark');
+        localStorage.setItem('watchflow_theme', isDark ? 'dark' : 'light');
+      });
+
+      // Search
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        clearSearchBtn.classList.toggle('hidden', !searchQuery);
+        renderAll();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchQuery = '';
+        clearSearchBtn.classList.add('hidden');
+        renderAll();
+      });
+
+      // View Switcher
+      const vKanban = document.getElementById('viewKanbanBtn');
+      const vList = document.getElementById('viewListBtn');
+      const activeCls = 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm';
+      const idleCls = 'text-gray-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      vKanban.addEventListener('click', () => {
+        currentView = 'kanban';
+        vKanban.className = `px-3 h-9 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${activeCls}`;
+        vList.className = `px-3 h-9 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${idleCls}`;
+        renderAll();
+      });
+      vList.addEventListener('click', () => {
+        currentView = 'list';
+        vList.className = `px-3 h-9 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${activeCls}`;
+        vKanban.className = `px-3 h-9 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${idleCls}`;
+        renderAll();
+      });
+
+      // Filter & Sort
+      document.getElementById('filterAssignee').addEventListener('change', e => {
+        activeAssigneeFilter = e.target.value;
+        renderAll();
+      });
+      document.getElementById('sortOrder').addEventListener('change', e => {
+        currentSort = e.target.value;
+        renderAll();
+      });
+
+      // Add Modal Open/Close
+      document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
+      document.getElementById('closeAddModalBtn').addEventListener('click', closeAddModal);
+      document.getElementById('cancelAddModalBtn').addEventListener('click', closeAddModal);
+
+      // Add Modal Selectors
+      document.querySelectorAll('#prioritySelector .priority-opt').forEach(btn => {
+        btn.addEventListener('click', () => { addSelectedPriority = btn.dataset.priority; renderAddSelectors(); });
+      });
+      document.querySelectorAll('#statusSelector .status-opt').forEach(btn => {
+        btn.addEventListener('click', () => { addSelectedStatus = btn.dataset.status; renderAddSelectors(); });
+      });
+      document.querySelectorAll('.due-shortcut').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('inputDueDate').value = addDaysStr(parseInt(btn.dataset.dueOffset, 10));
+        });
+      });
+
+      // Camera & Image Upload
+      document.getElementById('startLiveCameraBtn').addEventListener('click', startLiveCamera);
+      document.getElementById('cancelCameraBtn').addEventListener('click', stopCamera);
+      document.getElementById('capturePhotoBtn').addEventListener('click', captureFromCamera);
+      document.getElementById('nativeCameraInput').addEventListener('change', e => handleAddImageFile(e.target.files[0]));
+      document.getElementById('uploadFileInput').addEventListener('change', e => handleAddImageFile(e.target.files[0]));
+      document.getElementById('removeAddImageBtn').addEventListener('click', () => { addModalPhotos = []; updateAddImagePreviewUI(); });
+      document.getElementById('zoomAddImageBtn').addEventListener('click', () => { if (addModalPhotos[0]) openLightbox(addModalPhotos[0]); });
+      document.getElementById('addImagePreview').addEventListener('click', () => { if (addModalPhotos[0]) openLightbox(addModalPhotos[0]); });
+
+      // Drag & Drop onto Photo Drop Zone
+      const dropZone = document.getElementById('photoDropZone');
+      dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('border-blue-500'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-blue-500'));
+      dropZone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropZone.classList.remove('border-blue-500');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleAddImageFile(e.dataTransfer.files[0]);
+      });
+
+      // Paste image (Ctrl/Cmd+V) when Add Modal is open
+      document.addEventListener('paste', e => {
+        if (document.getElementById('addJobModal').classList.contains('hidden')) return;
+        const items = e.clipboardData?.items || [];
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            handleAddImageFile(item.getAsFile());
+            break;
+          }
+        }
+      });
+
+      // AI Extract Button
+      document.getElementById('aiExtractBtn').addEventListener('click', extractWithGeminiAI);
+
+      // Submit Add Job Form
+      document.getElementById('addJobForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const code = document.getElementById('inputCode').value.trim();
+        const title = document.getElementById('inputTitle').value.trim();
+        if (!code || !title) {
+          showToast('กรุณากรอกรหัสงานและชื่องาน', 'warning');
+          return;
+        }
+        const now = Date.now();
+        const newJob = {
+          id: 'job-' + now + '-' + Math.random().toString(36).slice(2, 6),
+          isDemo: false,
+          code,
+          title,
+          customer: document.getElementById('inputCustomer').value.trim(),
+          price: Number(document.getElementById('inputPrice').value) || 0,
+          priority: addSelectedPriority,
+          status: addSelectedStatus,
+          waitReason: addSelectedStatus === 'waiting' ? document.getElementById('inputWaitReason').value.trim() : '',
+          assignee: addSelectedAssignee,
+          dueDate: document.getElementById('inputDueDate').value,
+          notes: document.getElementById('inputNotes').value.trim(),
+          visualNotes: document.getElementById('inputVisualNotes').value.trim(),
+          photos: [...addModalPhotos],
+          checklist: DEFAULT_CHECKLIST.map((t, i) => ({ text: t, done: i === 0 })),
+          history: [{ time: now, text: `สร้างงานใหม่ (#${code}) เข้าระบบ` }],
+          createdAt: now,
+          updatedAt: now
+        };
+        await dbPutJob(newJob);
+        jobs.push(newJob);
+        closeAddModal();
+        renderAll();
+        showToast(`บันทึกงาน #${code} เรียบร้อยแล้ว`, 'success');
+      });
+
+      // Detail Modal
+      document.getElementById('closeDetailModalBtn').addEventListener('click', () => {
+        document.getElementById('detailModal').classList.add('hidden');
+        activeDetailJobId = null;
+      });
+      document.getElementById('saveDetailWaitBtn').addEventListener('click', async () => {
+        const job = jobs.find(j => j.id === activeDetailJobId);
+        if (!job) return;
+        job.waitReason = document.getElementById('detailWaitInput').value.trim();
+        job.updatedAt = Date.now();
+        job.history.push({ time: Date.now(), text: `อัปเดตเหตุผลที่รอ: ${job.waitReason || '-'}` });
+        await dbPutJob(job);
+        renderDetailModalContent(job);
+        renderAll();
+        showToast('บันทึกเหตุผลที่รอเรียบร้อย', 'success');
+      });
+      document.getElementById('detailAddPhotoInput').addEventListener('change', async e => {
+        const job = jobs.find(j => j.id === activeDetailJobId);
+        const file = e.target.files[0];
+        if (!job || !file) return;
+        const compressed = await compressImageFile(file);
+        job.photos = job.photos || [];
+        job.photos.push(compressed);
+        job.updatedAt = Date.now();
+        job.history.push({ time: Date.now(), text: 'เพิ่มรูปภาพใหม่ในงาน' });
+        await dbPutJob(job);
+        renderDetailModalContent(job);
+        renderAll();
+        showToast('เพิ่มรูปภาพเรียบร้อยแล้ว', 'success');
+      });
+      document.getElementById('saveDetailFieldsBtn').addEventListener('click', async () => {
+        const job = jobs.find(j => j.id === activeDetailJobId);
+        if (!job) return;
+        job.priority = document.getElementById('detailPrioritySelect').value;
+        job.assignee = document.getElementById('detailAssigneeSelect').value;
+        job.dueDate = document.getElementById('detailDueDateInput').value;
+        job.price = Number(document.getElementById('detailPriceInput').value) || 0;
+        job.customer = document.getElementById('detailCustomerInput').value.trim();
+        job.notes = document.getElementById('detailNotesInput').value.trim();
+        job.visualNotes = document.getElementById('detailVisualInput').value.trim();
+        job.updatedAt = Date.now();
+        job.history.push({ time: Date.now(), text: 'แก้ไขรายละเอียดงาน' });
+        await dbPutJob(job);
+        renderDetailModalContent(job);
+        renderAll();
+        showToast('บันทึกการแก้ไขเรียบร้อย', 'success');
+      });
+      document.getElementById('deleteJobBtn').addEventListener('click', async () => {
+        const job = jobs.find(j => j.id === activeDetailJobId);
+        if (!job) return;
+        await dbDeleteJob(job.id);
+        jobs = jobs.filter(j => j.id !== job.id);
+        document.getElementById('detailModal').classList.add('hidden');
+        activeDetailJobId = null;
+        renderAll();
+        showToast(`ลบงาน #${job.code} แล้ว`, 'info');
+      });
+
+      // Lightbox
+      document.getElementById('closeLightboxBtn').addEventListener('click', () => document.getElementById('lightboxModal').classList.add('hidden'));
+      document.getElementById('zoomInBtn').addEventListener('click', () => setLightboxScale(lightboxScale + 0.5));
+      document.getElementById('zoomOutBtn').addEventListener('click', () => setLightboxScale(lightboxScale - 0.5));
+      document.getElementById('zoomResetBtn').addEventListener('click', () => setLightboxScale(1));
+
+      // Summary Modal
+      document.getElementById('openSummaryBtn').addEventListener('click', () => {
+        document.getElementById('summaryTextarea').value = generateDailySummaryText();
+        document.getElementById('summaryModal').classList.remove('hidden');
+      });
+      document.getElementById('closeSummaryModalBtn').addEventListener('click', () => document.getElementById('summaryModal').classList.add('hidden'));
+      document.getElementById('copySummaryBtn').addEventListener('click', () => {
+        const ta = document.getElementById('summaryTextarea');
+        ta.select();
+        document.execCommand('copy');
+        showToast('คัดลอกข้อความสรุปงานแล้ว นำไปวางใน LINE ได้ทันที', 'success');
+      });
+
+      // Settings Modal
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        document.getElementById('settingApiKey').value = settings.apiKey || '';
+        document.getElementById('settingAssignees').value = settings.assignees.join(', ');
+        document.getElementById('settingWaitTags').value = settings.waitTags.join(', ');
+        updateStorageStats();
+        document.getElementById('settingsModal').classList.remove('hidden');
+      });
+      document.getElementById('closeSettingsModalBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        settings.apiKey = document.getElementById('settingApiKey').value.trim();
+        const ass = document.getElementById('settingAssignees').value.split(',').map(s => s.trim()).filter(Boolean);
+        const wt = document.getElementById('settingWaitTags').value.split(',').map(s => s.trim()).filter(Boolean);
+        if (ass.length) settings.assignees = ass;
+        if (wt.length) settings.waitTags = wt;
+        saveSettingsToLocal();
+        renderAll();
+        showToast('บันทึกการตั้งค่าเรียบร้อย', 'success');
+      });
+      document.getElementById('clearDemoJobsBtn').addEventListener('click', async () => {
+        const demos = jobs.filter(j => j.isDemo);
+        for (const d of demos) await dbDeleteJob(d.id);
+        jobs = jobs.filter(j => !j.isDemo);
+        updateStorageStats();
+        renderAll();
+        showToast(`ลบข้อมูลตัวอย่างแล้ว ${demos.length} รายการ`, 'info');
+      });
+      document.getElementById('exportWithPhotosBtn').addEventListener('click', () => exportBackup(true));
+      document.getElementById('exportNoPhotosBtn').addEventListener('click', () => exportBackup(false));
+      document.getElementById('importJsonInput').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!Array.isArray(data.jobs)) throw new Error('รูปแบบไฟล์ไม่ถูกต้อง');
+          for (const j of data.jobs) {
+            if (j.id) await dbPutJob(j);
+          }
+          if (data.settings) {
+            settings = { ...settings, ...data.settings };
+            saveSettingsToLocal();
+          }
+          jobs = await dbGetAllJobs();
+          updateStorageStats();
+          renderAll();
+          showToast(`นำเข้าข้อมูลสำเร็จ ${data.jobs.length} รายการ`, 'success');
+        } catch (err) {
+          showToast('นำเข้าไฟล์ไม่สำเร็จ: ' + err.message, 'error');
+        }
+      });
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await initDB();
+        await seedDemoJobsIfEmpty();
+        bindEvents();
+        renderAll();
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาดในการเปิดฐานข้อมูล IndexedDB: ' + err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>
